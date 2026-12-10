@@ -32,6 +32,7 @@ from ak.homepage import (
     build_library_highlight_carousel,
     build_library_intro,
 )
+from ak.stamp_card import mock_stamp_card
 from testimonials.utils import get_testimonial_cards
 from libraries.utils import commit_data_to_stats_bars, get_commit_data_by_release
 
@@ -143,6 +144,10 @@ class HomepageView(V3Mixin, ContributorMixin, TemplateView):
                 {**v} for v in MAILING_LIST_LABELS.values()
             ]
             ctx["post_auth_modal_user_email"] = user.email
+
+        ctx["stamp_card"] = mock_stamp_card(
+            self.request.GET.get("stamp_card"), next_url=self.request.path
+        )
 
         ctx.update(home_hero_context())
         return ctx

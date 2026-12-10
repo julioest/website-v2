@@ -1,0 +1,364 @@
+/**
+ * WG21 Stamp Card popup (WIP)
+ *
+ * Builds on the checkbox-driven .dialog-modal overlay from dialog.css.
+ * Gold and ink have no v3 token yet; they live here until the design is final.
+ */
+
+.stamp-card {
+  --stamp-card-gold: #c4a052;
+  --stamp-card-ink: #0b1d3d;
+  --stamp-card-on-ink: var(--color-primary-white);
+  --stamp-card-placeholder: #e3e5ea;
+  --stamp-card-notice: #e6f3e6;
+  --stamp-card-notice-text: #23633a;
+  --stamp-card-frame-inset: 10px;
+  --stamp-card-corner: 22px;
+  --stamp-card-line: 2px;
+}
+
+html.dark .stamp-card {
+  --stamp-card-ink: #e9edf5;
+  --stamp-card-on-ink: #0b1d3d;
+  --stamp-card-placeholder: var(--color-primary-grey-900);
+  --stamp-card-notice: #1d3325;
+  --stamp-card-notice-text: #9fd8ae;
+}
+
+.stamp-card__modal {
+  padding:
+    max(var(--space-large), env(safe-area-inset-top))
+    max(var(--space-large), env(safe-area-inset-right))
+    max(var(--space-large), env(safe-area-inset-bottom))
+    max(var(--space-large), env(safe-area-inset-left));
+  box-sizing: border-box;
+}
+
+.stamp-card__container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 548px;
+  max-width: 100%;
+  max-height: 100%;
+  background-color: var(--color-surface-page);
+  border-radius: var(--border-radius-s);
+  box-shadow: 0 12px 40px rgb(5 8 22 / 0.25);
+}
+
+/* Gold frame with concave corners: four edge lines plus four quarter rings. */
+.stamp-card__container::before {
+  --g: var(--stamp-card-gold);
+  --r: var(--stamp-card-corner);
+  --w: var(--stamp-card-line);
+  content: "";
+  position: absolute;
+  inset: var(--stamp-card-frame-inset);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--g), var(--g)) top / calc(100% - 2 * var(--r)) var(--w) no-repeat,
+    linear-gradient(var(--g), var(--g)) bottom / calc(100% - 2 * var(--r)) var(--w) no-repeat,
+    linear-gradient(var(--g), var(--g)) left / var(--w) calc(100% - 2 * var(--r)) no-repeat,
+    linear-gradient(var(--g), var(--g)) right / var(--w) calc(100% - 2 * var(--r)) no-repeat,
+    radial-gradient(circle at 0 0, transparent calc(var(--r) - var(--w) - 0.5px), var(--g) calc(var(--r) - var(--w)), var(--g) calc(var(--r) - 0.5px), transparent var(--r)) top left / var(--r) var(--r) no-repeat,
+    radial-gradient(circle at 100% 0, transparent calc(var(--r) - var(--w) - 0.5px), var(--g) calc(var(--r) - var(--w)), var(--g) calc(var(--r) - 0.5px), transparent var(--r)) top right / var(--r) var(--r) no-repeat,
+    radial-gradient(circle at 0 100%, transparent calc(var(--r) - var(--w) - 0.5px), var(--g) calc(var(--r) - var(--w)), var(--g) calc(var(--r) - 0.5px), transparent var(--r)) bottom left / var(--r) var(--r) no-repeat,
+    radial-gradient(circle at 100% 100%, transparent calc(var(--r) - var(--w) - 0.5px), var(--g) calc(var(--r) - var(--w)), var(--g) calc(var(--r) - 0.5px), transparent var(--r)) bottom right / var(--r) var(--r) no-repeat;
+}
+
+.stamp-card__close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--color-icon-primary);
+  cursor: pointer;
+}
+
+.stamp-card__close {
+  border-radius: 50%;
+  background-color: var(--color-surface-page);
+}
+
+.stamp-card__close:hover {
+  color: var(--color-icon-secondary);
+}
+
+.stamp-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-large);
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 36px 46px 32px;
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.stamp-card__body p {
+  margin: 0;
+  padding: 0;
+}
+
+.stamp-card__body strong {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.stamp-card__eyebrow {
+  font-family: var(--font-code);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stamp-card-gold);
+}
+
+.stamp-card__body .stamp-card__eyebrow {
+  margin-bottom: calc(-1 * var(--space-default));
+}
+
+.stamp-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.1;
+  letter-spacing: var(--letter-spacing-display-regular);
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+.stamp-card__nowrap {
+  white-space: nowrap;
+}
+
+.stamp-card__lede {
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  text-wrap: pretty;
+}
+
+.stamp-card__body .stamp-card__notice {
+  padding: var(--space-medium) var(--space-large);
+  background-color: var(--stamp-card-notice);
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  text-wrap: pretty;
+}
+
+.stamp-card__notice strong {
+  color: var(--stamp-card-notice-text);
+}
+
+.stamp-card__week {
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+}
+
+.stamp-card__prizes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-medium);
+}
+
+.stamp-card__prizes--single {
+  grid-template-columns: minmax(0, 384px);
+  justify-content: center;
+}
+
+.stamp-card__prize {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  background-color: var(--stamp-card-placeholder);
+  font-family: var(--font-code);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.stamp-card__fineprint {
+  font-size: var(--font-size-small);
+  text-wrap: pretty;
+}
+
+.stamp-card__body a:not(.btn) {
+  color: var(--color-text-link-accent);
+  text-decoration: none;
+}
+
+.stamp-card__body a:not(.btn):hover {
+  text-decoration: underline;
+}
+
+.stamp-card__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.stamp-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-large);
+  padding: var(--space-medium) 0;
+  border-bottom: 1px solid var(--color-stroke-weak);
+}
+
+.stamp-card__row:first-child {
+  padding-top: 0;
+}
+
+.stamp-card__row-title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.stamp-card__row-caption {
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+}
+
+.stamp-card__stamps {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-default);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stamp-card__stamp {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border: 1px dashed var(--color-stroke-strong);
+  box-sizing: border-box;
+}
+
+.stamp-card__stamp--earned {
+  border: 0;
+  background-color: var(--stamp-card-ink);
+  color: var(--stamp-card-gold);
+  box-shadow: inset 0 0 0 4px var(--stamp-card-ink), inset 0 0 0 5px var(--stamp-card-gold);
+  transform: rotate(-4deg);
+}
+
+.stamp-card__stamp--earned:nth-child(2) {
+  transform: rotate(3deg);
+}
+
+.stamp-card__stamp--earned:nth-child(3) {
+  transform: rotate(-2deg);
+}
+
+.stamp-card__stamp svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stamp-card__schedule {
+  font-size: var(--font-size-small);
+  text-align: left;
+}
+
+.stamp-card__body .stamp-card__schedule {
+  margin-top: calc(-1 * var(--space-default));
+}
+
+.stamp-card__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-large);
+  margin-top: var(--space-default);
+}
+
+.stamp-card__btn {
+  min-width: 150px;
+  min-height: 44px;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+.stamp-card__btn--primary {
+  background-color: var(--stamp-card-ink);
+  color: var(--stamp-card-on-ink);
+}
+
+.stamp-card__btn--secondary {
+  border-color: var(--stamp-card-ink);
+  color: var(--stamp-card-ink);
+}
+
+.stamp-card__btn--primary:hover,
+.stamp-card__btn--secondary:hover {
+  background-color: var(--color-secondary-dark-blue);
+  border-color: var(--color-secondary-dark-blue);
+  color: var(--color-primary-white);
+}
+
+.stamp-card__terms {
+  font-size: var(--font-size-small);
+}
+
+.stamp-card__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  .stamp-card {
+    --stamp-card-frame-inset: 8px;
+    --stamp-card-corner: 18px;
+  }
+
+  .stamp-card__body {
+    padding: 32px 24px 28px;
+    gap: var(--space-medium);
+  }
+
+  .stamp-card__actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .stamp-card__stamp {
+    width: 36px;
+    height: 36px;
+  }
+
+  .stamp-card__stamps {
+    gap: var(--space-s);
+  }
+}

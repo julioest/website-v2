@@ -1,0 +1,87 @@
+{% comment %}
+WG21 stamp card popup (WIP, mock data from ak/stamp_card.py).
+
+Variables:
+  stamp_card - dict from mock_stamp_card(); state is intro, progress or complete
+
+Auto-opens through a server-checked .dialog-modal__toggle, so it works without
+JS; dialog.js adds ESC, focus trap and initial focus.
+{% endcomment %}
+<div class="stamp-card">
+  <input type="checkbox" id="stamp-card-toggle" class="dialog-modal__toggle" checked hidden>
+  <div class="dialog-modal stamp-card__modal" id="stamp-card-modal">
+    <label class="dialog-modal__backdrop" for="stamp-card-toggle" aria-label="Close"></label>
+    <div class="stamp-card__container stamp-card__container--{{ stamp_card.state }}"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="stamp-card-title">
+      <label class="stamp-card__close" for="stamp-card-toggle" role="button" tabindex="0" aria-label="Close">
+        {% include "includes/icon.html" with icon_name="close" icon_size=16 %}
+      </label>
+      <div class="stamp-card__body">
+        {% if stamp_card.state == "intro" %}
+          <h2 class="stamp-card__title" id="stamp-card-title">Sign In. Collect Stamps. <span class="stamp-card__nowrap">Earn Prizes.</span></h2>
+          <p class="stamp-card__lede">Sign in to earn exclusive prizes you collect <strong>in person</strong> at the next WG21 meeting.</p>
+          <div class="stamp-card__prizes stamp-card__prizes--single">
+            <div class="stamp-card__prize">Sticker and T-shirt</div>
+          </div>
+          <div class="stamp-card__actions">
+            <a class="btn stamp-card__btn stamp-card__btn--primary" href="{{ stamp_card.sign_in_url }}">Sign In To Start</a>
+            <label class="btn stamp-card__btn stamp-card__btn--secondary" for="stamp-card-toggle" role="button" tabindex="0">Not Now</label>
+          </div>
+          <p class="stamp-card__fineprint">Prizes must be picked up in person.</p>
+        {% else %}
+          <p class="stamp-card__eyebrow">WG21 Stamp Card</p>
+          <h2 class="stamp-card__title" id="stamp-card-title">Your Stamp Card</h2>
+          <p class="stamp-card__notice" role="status">
+            {% if stamp_card.state == "complete" %}
+              <strong>Congratulations!</strong> You have all {{ stamp_card.days_required }} stickers and your T-shirt has been secured. Collect them at the next WG21 meeting.
+            {% else %}
+              <strong>Signed in.</strong> Day {{ stamp_card.day }} of {{ stamp_card.days_required }} for the week of {{ stamp_card.week_label }}.
+            {% endif %}
+          </p>
+          {% if stamp_card.state == "complete" %}
+            <p class="stamp-card__week">Day {{ stamp_card.day }} of {{ stamp_card.days_required }} for the week of {{ stamp_card.week_label }}.</p>
+          {% endif %}
+          <div class="stamp-card__prizes">
+            <div class="stamp-card__prize">Sticker</div>
+            <div class="stamp-card__prize">T-shirt</div>
+          </div>
+          <p class="stamp-card__fineprint">
+            Prizes must be picked up <strong>in person</strong> at the next WG21 meeting in {{ stamp_card.meeting.city }}, {{ stamp_card.meeting.dates }}.
+            <a href="{{ stamp_card.meeting.url }}">{{ stamp_card.meeting.city }} Meeting Details</a>
+          </p>
+          <ul class="stamp-card__rows">
+            {% for row in stamp_card.rows %}
+              <li class="stamp-card__row">
+                <div class="stamp-card__row-text">
+                  <p class="stamp-card__row-title">{{ row.title }}</p>
+                  {% for line in row.caption %}
+                    <p class="stamp-card__row-caption">{{ line }}</p>
+                  {% endfor %}
+                </div>
+                <ol class="stamp-card__stamps" aria-label="{{ row.title }} stamps">
+                  {% for earned in row.stamps %}
+                    <li class="stamp-card__stamp{% if earned %} stamp-card__stamp--earned{% endif %}">
+                      {% if earned %}
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.5l3.2 3.5L17 8"/></svg>
+                        <span class="stamp-card__sr">Stamp {{ forloop.counter }} earned</span>
+                      {% else %}
+                        <span class="stamp-card__sr">Stamp {{ forloop.counter }} not yet earned</span>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ol>
+              </li>
+            {% endfor %}
+          </ul>
+          <p class="stamp-card__schedule">Weeks run Sunday 00:00 to Saturday 23:59 UTC. Ends {{ stamp_card.ends_label }}.</p>
+          <div class="stamp-card__actions">
+            <label class="btn stamp-card__btn stamp-card__btn--primary" for="stamp-card-toggle" role="button" tabindex="0">Continue</label>
+          </div>
+        {% endif %}
+        <a class="stamp-card__terms" href="{{ stamp_card.terms_url }}">Terms And Conditions</a>
+      </div>
+    </div>
+  </div>
+</div>
